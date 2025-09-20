@@ -1,6 +1,6 @@
 requests==2.32.3
 beautifulsoup4==4.12.3
-aiohttp==3.11.11
+aiohttp==3.12.14
 googletrans==4.0.2
 selenium==4.15.2
 undetected-chromedriver==3.5.4
