@@ -3,7 +3,7 @@ import json
 import logging
 from pathlib import Path
 from flask import Flask, request, jsonify, render_template
-from flask_cors import CORS # This line was missing
+from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
@@ -20,7 +20,7 @@ def results():
 
 @app.route('/detect', methods=['POST'])
 def detect_reviews():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     url = data.get('url')
     
     if not url:
@@ -34,17 +34,23 @@ def detect_reviews():
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=False
+            text=True,
+            encoding='utf-8'
         )
 
-        generated_json_path = result.stdout.strip().decode('utf-8')
-        
+        generated_json_path = result.stdout.strip()
+
         logging.info(f"Scraper generated file: {generated_json_path}")
 
         if not generated_json_path:
             return jsonify({"error": "Scraper did not generate a file path."}), 500
 
-        with open(generated_json_path, 'r', encoding='utf-8') as f:
+        generated_path = Path(generated_json_path)
+        if not generated_path.exists():
+            logging.error("Generated JSON path does not exist: %s", generated_path)
+            return jsonify({"error": "Generated review file not found."}), 500
+
+        with generated_path.open('r', encoding='utf-8') as f:
             reviews = json.load(f)
             
         company_name = reviews[0].get("company_name", "Unknown Company") if reviews else "Unknown Company"
@@ -58,15 +64,17 @@ def detect_reviews():
         })
 
     except subprocess.CalledProcessError as e:
-        logging.error(f"Scraper script failed with return code {e.returncode}: {e.stderr.decode('utf-8')}")
-        return jsonify({"error": "Scraping failed", "details": e.stderr.decode('utf-8')}), 500
+        stderr = e.stderr.decode('utf-8', errors='ignore') if isinstance(e.stderr, bytes) else (e.stderr or '')
+        logging.error(f"Scraper script failed with return code {e.returncode}: {stderr}")
+        return jsonify({"error": "Scraping failed", "details": stderr}), 500
         
     except FileNotFoundError:
         return jsonify({"error": "Scraper script or generated file not found"}), 500
 
     except Exception as e:
-        logging.error(f"An unexpected error occurred: {e}")
+        logging.exception("An unexpected error occurred while scraping")
         return jsonify({"error": "An unexpected error occurred", "details": str(e)}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
