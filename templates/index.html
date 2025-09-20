@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google 地图餐厅评价分析</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="page-header">
+            <div class="brand">Fake Review Radar</div>
+            <p class="subtitle">粘贴 Google Maps 餐厅链接，快速获取所有用户评价。</p>
+        </header>
+
+        <main class="card" role="main">
+            <form id="scrape-form" class="scrape-form" autocomplete="off">
+                <label class="form-label" for="map-url">餐厅链接</label>
+                <div class="input-group">
+                    <input id="map-url" class="form-input" name="map-url" type="url" placeholder="https://maps.app.goo.gl/..." required>
+                    <button id="analyze-btn" type="submit" class="primary-button">开始分析</button>
+                </div>
+                <p class="helper-text">示例：<a href="https://maps.app.goo.gl/rXtreXirX9R2wCz26" target="_blank" rel="noopener">https://maps.app.goo.gl/rXtreXirX9R2wCz26</a></p>
+            </form>
+
+            <section id="feedback" class="feedback" aria-live="polite"></section>
+            <div id="loader" class="loader" hidden>
+                <div class="spinner"></div>
+                <p>正在努力抓取评论，请稍候…</p>
+            </div>
+
+            <section id="results" class="results" hidden>
+                <div class="results-header">
+                    <div class="company-info">
+                        <h2 id="company-name"></h2>
+                        <p id="summary"></p>
+                    </div>
+                    <button id="back-to-top" type="button" class="ghost-button" hidden>返回顶部</button>
+                </div>
+                <div id="reviews-container" class="reviews-grid" role="list"></div>
+            </section>
+        </main>
+    </div>
+
+    <template id="review-template">
+        <article class="review-card" role="listitem">
+            <header class="review-header">
+                <div class="author-block">
+                    <img class="avatar" alt="" loading="lazy">
+                    <div>
+                        <p class="author"></p>
+                        <p class="review-date"></p>
+                    </div>
+                </div>
+                <div class="rating"></div>
+            </header>
+            <p class="review-text"></p>
+            <footer class="review-footer">
+                <span class="likes" hidden></span>
+                <a class="profile-link" target="_blank" rel="noopener" hidden>查看原始资料</a>
+            </footer>
+            <div class="owner-response" hidden>
+                <h3>店家回复</h3>
+                <p class="response-text"></p>
+            </div>
+        </article>
+    </template>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>
